@@ -12,7 +12,7 @@
     header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #1e293b; border-bottom: 1px solid #334155; gap: 12px; flex-wrap: wrap; }
     main { max-width: 1040px; margin: 24px auto; padding: 0 16px; display: grid; gap: 18px; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; }
-    button { padding: 9px 15px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; background: #e2e8f0; color: #0f172a; }
+    button { padding: 10px 16px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; background: #e2e8f0; color: #0f172a; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-top: 14px; }
     .dept-card { background: #0f172a; border: 1px solid #334155; padding: 14px 16px; border-radius: 10px; display: grid; gap: 8px; }
@@ -47,14 +47,14 @@
         <div class="form-grid">
           <div class="field">
             <label id="lblSlug" for="slugInput">መለያ (Slug)</label>
-            <input id="slugInput" name="slug" type="text" required placeholder="e.g. counseling" />
+            <input id="slugInput" name="slug" type="text" required placeholder="counseling" />
           </div>
           <div class="field">
             <label id="lblNameAm" for="nameAmInput">የክፍሉ ስም (አማርኛ)</label>
             <input id="nameAmInput" name="name_am" type="text" required placeholder="የምክርና አገልግሎት ክፍል" />
           </div>
           <div class="field">
-            <label id="lblNameEn" for="nameEnInput">Department Name (English)</label>
+            <label id="lblNameEn" for="nameEnInput">የክፍሉ ስም (English)</label>
             <input id="nameEnInput" name="name_en" type="text" required placeholder="Counseling" />
           </div>
         </div>
@@ -64,7 +64,7 @@
             <textarea id="dutiesAmInput" name="duties_am" required placeholder="የሚከናወኑ ተግባራትን ይዘርዝሩ..."></textarea>
           </div>
           <div class="field">
-            <label id="lblDutiesEn" for="dutiesEnInput">Department Duties (English)</label>
+            <label id="lblDutiesEn" for="dutiesEnInput">በክፍሉ የሚሰሩ ስራዎች (English)</label>
             <textarea id="dutiesEnInput" name="duties_en" required placeholder="List duties and responsibilities..."></textarea>
 </div>
         </div>
@@ -78,6 +78,58 @@
   <script>
     const SUPABASE_URL = 'https://yujtaighnzrvyekkwlgi.supabase.co';
     const SUPABASE_KEY = 'PASTE_YOUR_FULL_SB_PUBLISHABLE_KEY_HERE';
+
+    const DEFAULT_DEPARTMENTS = [
+      {
+        slug: 'education',
+        name_am: 'ትምህርት ክፍል',
+        name_en: 'Education',
+        duties_am: 'የመጽሐፍ ቅዱስና የክርስትና ትምህርት ሥርዓተ ትምህርት ማዘጋጀት፣ የሰንበት ትምህርት ክፍሎችን ማስተማር፣ መምህራንን ማሰልጠን፣ የጥያቄና መልስ/ውይይት መድረኮች ማዘጋጀት።',
+        duties_en: 'Prepare Bible and Christian curriculum, teach Sunday School classes, train instructors, and organize Q&A and study sessions.'
+      },
+      {
+        slug: 'choir',
+        name_am: 'መዝሙር ክፍል',
+        name_en: 'Choir',
+        duties_am: 'መንፈሳዊ መዝሙሮችን ማጥናትና ማዘጋጀት፣ በቅዳሴና በመርሃ ግብሮች መዘመር፣ የድምጽና የባህላዊ መሣሪያ ልምምድ ማካሄድ፣ የዝማሬ ቡድኖችን ማስተባበር።',
+        duties_en: 'Rehearse spiritual hymns, lead liturgical and event singing, run vocal and instrument practice, and coordinate choir groups.'
+      },
+      {
+        slug: 'charity',
+        name_am: 'በጎ አድራጎት ክፍል',
+        name_en: 'Charity',
+        duties_am: 'የተቸገሩ አባላትንና ቤተሰቦችን መለየት፣ የምግብ/ልብስ/ትምህርት ድጋፍ ማሰባሰብና ማከፋፈል፣ የሕመምተኞችና የአረጋውያን ጉብኝት ማድረግ።',
+        duties_en: 'Identify members and families in need, mobilize and distribute food, clothing, and school aid, and visit the sick and elderly.'
+      },
+      {
+        slug: 'media',
+        name_am: 'ሚዲያና ሕዝብ ግንኙነት',
+        name_en: 'Media & PR',
+        duties_am: 'የፎቶ፣ ቪዲዮና ዲዛይን ቀረጻ ማካሄድ፣ ማስታወቂያዎችንና የበዓል ፖስተሮችን ማዘጋጀት፣ የማኅበራዊ ሚዲያና የድረ-ገጽ ዘገባዎችን ማስተዳደር።',
+        duties_en: 'Handle photo, video, and design coverage, create announcements and event posters, and manage social media and portal updates.'
+      },
+      {
+        slug: 'finance',
+        name_am: 'ፋይናንስና ንብረት',
+        name_en: 'Finance',
+        duties_am: 'መባዕ፣ ስጦታና የአባላት መዋጮ መቀበልና መመዝገብ፣ በጀት ማዘጋጀት፣ የንብረት ቆጠራና ጥገና ክትትል ማድረግ፣ የገቢና ወጪ ሪፖርት ማቅረብ።',
+        duties_en: 'Collect and log offerings, donations, and dues, prepare budgets, track inventory and maintenance, and publish financial reports.'
+      },
+      {
+        slug: 'youth',
+        name_am: 'ወጣትና ሕጻናት',
+        name_en: 'Youth & Kids',
+        duties_am: 'ለሕጻናትና ለወጣቶች ተስማሚ መርሃ ግብሮች፣ የመጽሐፍ ቅዱስ ታሪክ፣ ስፖርትና ማኅበራዊ ግንኙነት ማዘጋጀት፣ የወጣቶችን ተሳትፎ ማሳደግ።',
+        duties_en: 'Run age-appropriate youth and children programs, Bible stories, sports, and fellowship activities, and boost youth participation.'
+      },
+      {
+        slug: 'service',
+        name_am: 'አገልግሎትና ሰላም',
+        name_en: 'Service',
+        duties_am: 'የመግቢያና መቀመጫ ሥርዓት ማስጠበቅ፣ የበዓላትና ስብሰባዎች ዝግጅትና ጽዳት ማስተባበር፣ እንግዶችን መቀበልና የጸጥታ/ሰላም ሥራ መምራት።',
+        duties_en: 'Manage seating and entry flow, coordinate event setup and cleanliness, welcome guests, and oversee order and peace.'
+      }
+    ];
 
     let lang = 'am';
     const i18n = {
@@ -97,11 +149,12 @@
         loading: 'በመጫን ላይ...',
         empty: 'ምንም ክፍል አልተገኘም።',
         missingKey: 'የSUPABASE_KEY ቁልፍ ገና አልተሞላም።',
-        dutiesLabel: 'የሚሰሩ ስራዎች፡'
+        dutiesLabel: 'የሚሰሩ ስራዎች፡',
+        seededNotice: 'መነሻ 7ቱ ክፍሎች በSupabase ተመዝግበዋል።'
       },
       en: {
         title: 'Anqetse Birhan Portal',
-        deptTitle: 'Departments & Duties',
+deptTitle: 'Departments & Duties',
         addTitle: 'Add New Department',
         lblSlug: 'Slug (lowercase, no spaces)',
         lblNameAm: 'Department Name (Amharic)',
@@ -115,7 +168,8 @@
         loading: 'Loading...',
         empty: 'No departments found.',
         missingKey: 'SUPABASE_KEY is not set yet.',
-        dutiesLabel: 'Duties:'
+        dutiesLabel: 'Duties:',
+        seededNotice: 'Default 7 departments were seeded in Supabase.'
       }
     };
 
@@ -150,6 +204,28 @@
       document.getElementById('langBtn').textContent = t.btn;
     }
 
+    function renderCards(rows) {
+      const box = document.getElementById('deptList');
+      const t = i18n[lang];
+      box.innerHTML = rows.map((d) => {
+        const name = lang === 'am'
+          ? (d.name_am  d.name_en  d.slug || d.id)
+          : (d.name_en  d.name_am  d.slug || d.id);
+        const duties = lang === 'am'
+          ? (d.duties_am  d.duties_en  '')
+          : (d.duties_en  d.duties_am  '');
+        return 
+          <article class="dept-card">
+            <div class="dept-head">
+              <strong>${escapeHtml(name)}</strong>
+              <span class="slug">${escapeHtml(d.slug || '')}</span>
+            </div>
+            <p class="duties"><strong>${escapeHtml(t.dutiesLabel)}</strong> ${escapeHtml(duties)}</p>
+          </article>
+        ;
+      }).join('');
+    }
+
     async function loadDepartments() {
       const box = document.getElementById('deptList');
       const statusEl = document.getElementById('statusText');
@@ -166,7 +242,7 @@
       }
 
       try {
-        const { data, error } = await sb
+        let { data, error } = await sb
           .from('departments')
           .select('*')
           .order('id', { ascending: true });
@@ -178,27 +254,29 @@
         }
 
         if (!data || data.length === 0) {
+          const { error: seedError } = await sb
+            .from('departments')
+            .upsert(DEFAULT_DEPARTMENTS, { onConflict: 'slug', ignoreDuplicates: true });
+
+          if (!seedError) {
+            const refreshed = await sb
+              .from('departments')
+.select('*')
+              .order('id', { ascending: true });
+            data = refreshed.data || [];
+            if (data.length > 0) {
+              statusEl.className = 'status ok';
+              statusEl.textContent = t.seededNotice;
+              renderCards(data);
+              return;
+            }
+          }
           statusEl.textContent = t.empty;
           return;
         }
-statusEl.textContent = '';
-        box.innerHTML = data.map((d) => {
-          const name = lang === 'am'
-            ? (d.name_am  d.name_en  d.slug || d.id)
-            : (d.name_en  d.name_am  d.slug || d.id);
-          const duties = lang === 'am'
-            ? (d.duties_am  d.duties_en  '')
-            : (d.duties_en  d.duties_am  '');
-          return 
-            <article class="dept-card">
-              <div class="dept-head">
-                <strong>${escapeHtml(name)}</strong>
-                <span class="slug">${escapeHtml(d.slug || '')}</span>
-              </div>
-              <p class="duties"><strong>${escapeHtml(t.dutiesLabel)}</strong> ${escapeHtml(duties)}</p>
-            </article>
-          ;
-        }).join('');
+
+        statusEl.textContent = '';
+        renderCards(data);
       } catch (err) {
         statusEl.className = 'status error';
         statusEl.textContent = err && err.message ? err.message : String(err);
