@@ -9,26 +9,70 @@
   <style>
     * { box-sizing: border-box; }
     body { font-family: system-ui, "Noto Sans Ethiopic", sans-serif; margin: 0; background: #0f172a; color: #f8fafc; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #1e293b; border-bottom: 1px solid #334155; }
-    main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #1e293b; border-bottom: 1px solid #334155; gap: 12px; flex-wrap: wrap; }
+    main { max-width: 1040px; margin: 24px auto; padding: 0 16px; display: grid; gap: 18px; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; }
-    button { padding: 8px 14px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; background: #e2e8f0; color: #0f172a; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-    .pill { background: #334155; padding: 12px 14px; border-radius: 8px; font-size: 14px; line-height: 1.5; }
+    button { padding: 9px 15px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; background: #e2e8f0; color: #0f172a; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-top: 14px; }
+    .dept-card { background: #0f172a; border: 1px solid #334155; padding: 14px 16px; border-radius: 10px; display: grid; gap: 8px; }
+    .dept-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .slug { font-size: 12px; color: #94a3b8; background: #1e293b; padding: 2px 8px; border-radius: 999px; }
+    .duties { margin: 0; font-size: 14px; line-height: 1.6; color: #cbd5e1; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .field { display: grid; gap: 6px; }
+    label { font-size: 13px; color: #cbd5e1; }
+    input, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-family: inherit; }
+    textarea { min-height: 84px; resize: vertical; }
     .status { margin-top: 12px; color: #cbd5e1; font-size: 14px; }
     .error { color: #fca5a5; }
+    .ok { color: #86efac; }
   </style>
 </head>
 <body>
   <header>
-    <div id="title">አንቀጸ ብርሃን ሰንበት ት/ቤት</div>
+    <div id="title" style="font-size: 18px; font-weight: 700;">አንቀጸ ብርሃን ሰንበት ት/ቤት</div>
     <button id="langBtn" type="button">English</button>
   </header>
   <main>
     <section class="card">
-      <h2 id="deptTitle" style="margin:0;">ክፍሎች</h2>
+      <h2 id="deptTitle" style="margin:0;">ክፍሎችና የሥራ ዝርዝር</h2>
       <div id="deptList" class="grid"></div>
       <p id="statusText" class="status"></p>
+    </section>
+
+    <section class="card">
+      <h2 id="addTitle" style="margin:0;">አዲስ ክፍል መጨመር</h2>
+      <form id="addDeptForm">
+        <div class="form-grid">
+          <div class="field">
+            <label id="lblSlug" for="slugInput">መለያ (Slug)</label>
+            <input id="slugInput" name="slug" type="text" required placeholder="e.g. counseling" />
+          </div>
+          <div class="field">
+            <label id="lblNameAm" for="nameAmInput">የክፍሉ ስም (አማርኛ)</label>
+            <input id="nameAmInput" name="name_am" type="text" required placeholder="የምክርና አገልግሎት ክፍል" />
+          </div>
+          <div class="field">
+            <label id="lblNameEn" for="nameEnInput">Department Name (English)</label>
+            <input id="nameEnInput" name="name_en" type="text" required placeholder="Counseling" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label id="lblDutiesAm" for="dutiesAmInput">በክፍሉ የሚሰሩ ስራዎች (አማርኛ)</label>
+            <textarea id="dutiesAmInput" name="duties_am" required placeholder="የሚከናወኑ ተግባራትን ይዘርዝሩ..."></textarea>
+          </div>
+          <div class="field">
+            <label id="lblDutiesEn" for="dutiesEnInput">Department Duties (English)</label>
+            <textarea id="dutiesEnInput" name="duties_en" required placeholder="List duties and responsibilities..."></textarea>
+</div>
+        </div>
+        <div style="margin-top: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <button id="submitBtn" type="submit">ክፍል መዝግብ</button>
+          <span id="formStatus" class="status" style="margin:0;"></span>
+        </div>
+      </form>
     </section>
   </main>
   <script>
@@ -39,19 +83,39 @@
     const i18n = {
       am: {
         title: 'አንቀጸ ብርሃን ሰንበት ት/ቤት',
-        deptTitle: 'ክፍሎች',
+        deptTitle: 'ክፍሎችና የሥራ ዝርዝር',
+        addTitle: 'አዲስ ክፍል መጨመር',
+        lblSlug: 'መለያ (Slug — በእንግሊዝኛ ያለ ክፍተት)',
+        lblNameAm: 'የክፍሉ ስም (አማርኛ)',
+        lblNameEn: 'የክፍሉ ስም (English)',
+        lblDutiesAm: 'በክፍሉ የሚሰሩ ስራዎች (አማርኛ)',
+        lblDutiesEn: 'በክፍሉ የሚሰሩ ስራዎች (English)',
+        submit: 'ክፍል መዝግብ',
+        saving: 'በመመዝገብ ላይ...',
+        saved: 'አዲሱ ክፍል በተሳካ ሁኔታ ተመዝግቧል።',
         btn: 'English',
         loading: 'በመጫን ላይ...',
         empty: 'ምንም ክፍል አልተገኘም።',
-        missingKey: 'የSUPABASE_KEY ቁልፍ ገና አልተሞላም።'
+        missingKey: 'የSUPABASE_KEY ቁልፍ ገና አልተሞላም።',
+        dutiesLabel: 'የሚሰሩ ስራዎች፡'
       },
       en: {
         title: 'Anqetse Birhan Portal',
-        deptTitle: 'Departments',
+        deptTitle: 'Departments & Duties',
+        addTitle: 'Add New Department',
+        lblSlug: 'Slug (lowercase, no spaces)',
+        lblNameAm: 'Department Name (Amharic)',
+        lblNameEn: 'Department Name (English)',
+        lblDutiesAm: 'Duties (Amharic)',
+        lblDutiesEn: 'Duties (English)',
+        submit: 'Add Department',
+        saving: 'Saving...',
+        saved: 'Department added successfully.',
         btn: 'አማርኛ',
         loading: 'Loading...',
         empty: 'No departments found.',
-        missingKey: 'SUPABASE_KEY is not set yet.'
+        missingKey: 'SUPABASE_KEY is not set yet.',
+        dutiesLabel: 'Duties:'
       }
     };
 
@@ -64,29 +128,48 @@
         .replace(/'/g, '&#39;');
     }
 
+    function getClient() {
+      if (!window.supabase  !SUPABASE_KEY  SUPABASE_KEY.includes('PASTE_YOUR_FULL_')) {
+        return null;
+      }
+      return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    }
+
     function renderTexts() {
+      const t = i18n[lang];
       document.documentElement.lang = lang;
-      document.getElementById('title').textContent = i18n[lang].title;
-      document.getElementById('deptTitle').textContent = i18n[lang].deptTitle;
-      document.getElementById('langBtn').textContent = i18n[lang].btn;
+      document.getElementById('title').textContent = t.title;
+      document.getElementById('deptTitle').textContent = t.deptTitle;
+      document.getElementById('addTitle').textContent = t.addTitle;
+      document.getElementById('lblSlug').textContent = t.lblSlug;
+      document.getElementById('lblNameAm').textContent = t.lblNameAm;
+      document.getElementById('lblNameEn').textContent = t.lblNameEn;
+      document.getElementById('lblDutiesAm').textContent = t.lblDutiesAm;
+      document.getElementById('lblDutiesEn').textContent = t.lblDutiesEn;
+      document.getElementById('submitBtn').textContent = t.submit;
+      document.getElementById('langBtn').textContent = t.btn;
     }
 
     async function loadDepartments() {
       const box = document.getElementById('deptList');
       const statusEl = document.getElementById('statusText');
+      const t = i18n[lang];
       statusEl.className = 'status';
-      statusEl.textContent = i18n[lang].loading;
+      statusEl.textContent = t.loading;
       box.innerHTML = '';
 
-      if (!window.supabase  !SUPABASE_KEY  SUPABASE_KEY.includes('PASTE_YOUR_FULL_')) {
+      const sb = getClient();
+      if (!sb) {
         statusEl.className = 'status error';
-        statusEl.textContent = i18n[lang].missingKey;
+        statusEl.textContent = t.missingKey;
         return;
       }
 
       try {
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        const { data, error } = await sb.from('departments').select('*');
+        const { data, error } = await sb
+          .from('departments')
+          .select('*')
+          .order('id', { ascending: true });
 
         if (error) {
           statusEl.className = 'status error';
@@ -95,24 +178,77 @@
         }
 
         if (!data || data.length === 0) {
-          statusEl.textContent = i18n[lang].empty;
+          statusEl.textContent = t.empty;
           return;
         }
-
-        statusEl.textContent = '';
+statusEl.textContent = '';
         box.innerHTML = data.map((d) => {
-
-const rawLabel = lang === 'am'
-            ? (d.name_am  d.name  d.slug || d.id)
-            : (d.name_en  d.name  d.slug || d.id);
-          const sub = d.slug  d.id  '';
-          return <div class="pill"><strong>${escapeHtml(rawLabel)}</strong><br><small>${escapeHtml(sub)}</small></div>;
+          const name = lang === 'am'
+            ? (d.name_am  d.name_en  d.slug || d.id)
+            : (d.name_en  d.name_am  d.slug || d.id);
+          const duties = lang === 'am'
+            ? (d.duties_am  d.duties_en  '')
+            : (d.duties_en  d.duties_am  '');
+          return 
+            <article class="dept-card">
+              <div class="dept-head">
+                <strong>${escapeHtml(name)}</strong>
+                <span class="slug">${escapeHtml(d.slug || '')}</span>
+              </div>
+              <p class="duties"><strong>${escapeHtml(t.dutiesLabel)}</strong> ${escapeHtml(duties)}</p>
+            </article>
+          ;
         }).join('');
       } catch (err) {
         statusEl.className = 'status error';
         statusEl.textContent = err && err.message ? err.message : String(err);
       }
     }
+
+    document.getElementById('addDeptForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const t = i18n[lang];
+      const formStatus = document.getElementById('formStatus');
+      const submitBtn = document.getElementById('submitBtn');
+      const sb = getClient();
+
+      if (!sb) {
+        formStatus.className = 'status error';
+        formStatus.textContent = t.missingKey;
+        return;
+      }
+
+      const rawSlug = document.getElementById('slugInput').value.trim().toLowerCase().replace(/\s+/g, '-');
+      const payload = {
+        slug: rawSlug,
+        name_am: document.getElementById('nameAmInput').value.trim(),
+        name_en: document.getElementById('nameEnInput').value.trim(),
+        duties_am: document.getElementById('dutiesAmInput').value.trim(),
+        duties_en: document.getElementById('dutiesEnInput').value.trim()
+      };
+
+      submitBtn.disabled = true;
+      formStatus.className = 'status';
+      formStatus.textContent = t.saving;
+
+      try {
+        const { error } = await sb.from('departments').insert(payload);
+        if (error) {
+          formStatus.className = 'status error';
+          formStatus.textContent = error.message;
+          return;
+        }
+        e.target.reset();
+        formStatus.className = 'status ok';
+        formStatus.textContent = t.saved;
+        await loadDepartments();
+      } catch (err) {
+        formStatus.className = 'status error';
+        formStatus.textContent = err && err.message ? err.message : String(err);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
 
     document.getElementById('langBtn').addEventListener('click', () => {
       lang = lang === 'am' ? 'en' : 'am';
