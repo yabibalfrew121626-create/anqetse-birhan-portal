@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>አንቀጸ ብርሃን — Anqetse Birhan Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #1e293b; }
+    main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap: 16px; }
+    .card { background: #1e293b; border-radius: 12px; padding: 18px; }
+    button { padding: 8px 14px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .pill { background: #334155; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div id="title">አንቀጸ ብርሃን ሰንበት ት/ቤት</div>
+    <button id="langBtn">English</button>
+  </header>
+  <main>
+    <section class="card">
+      <h2 id="deptTitle">ክፍሎች (Departments)</h2>
+      <div id="deptList" class="grid"></div>
+      <p id="statusText"></p>
+    </section>
+  </main>
+  <script>
+    const SUPABASE_URL = 'https://yujtaighnzrvyekkwlgi.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_...';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let lang = 'am';
+    const i18n = {
+      am: { title: 'አንቀጸ ብርሃን ሰንበት ት/ቤት', deptTitle: 'ክፍሎች', btn: 'English', loading: 'በመጫን ላይ...' },
+      en: { title: 'Anqetse Birhan Portal', deptTitle: 'Departments', btn: 'አማርኛ', loading: 'Loading...' }
+    };
+
+    async function loadDepartments() {
+      const statusEl = document.getElementById('statusText');
+      statusEl.textContent = i18n[lang].loading;
+      const { data, error } = await sb.from('departments').select('*');
+      const box = document.getElementById('deptList');
+      if (error) {
+        statusEl.textContent = error.message;
+        return;
+      }
+      statusEl.textContent = '';
+      box.innerHTML = (data || []).map(d => {
+        const label = lang === 'am' ? (d.name_am  d.name  d.slug) : (d.name_en  d.name  d.slug);
+        return <div class="pill"><strong>${label}</strong><br><small>${d.slug || d.id || ''}</small></div>;
+      }).join('');
+    }
+
+    document.getElementById('langBtn').addEventListener('click', () => {
+      lang = lang === 'am' ? 'en' : 'am';
+      document.getElementById('title').textContent = i18n[lang].title;
+      document.getElementById('deptTitle').textContent = i18n[lang].deptTitle;
+      document.getElementById('langBtn').textContent = i18n[lang].btn;
+      loadDepartments();
+    });
+
+    loadDepartments();
+  </script>
+</body>
+</html>
