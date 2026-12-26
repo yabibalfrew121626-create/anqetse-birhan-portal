@@ -3,63 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>አንቀጸ ብርሃን — Anqetse Birhan Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #0f172a; color: #f8fafc; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #1e293b; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, "Noto Sans Ethiopic", sans-serif; margin: 0; background: #0f172a; color: #f8fafc; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #1e293b; border-bottom: 1px solid #334155; }
     main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap: 16px; }
-    .card { background: #1e293b; border-radius: 12px; padding: 18px; }
-    button { padding: 8px 14px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .pill { background: #334155; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; }
+    button { padding: 8px 14px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; background: #e2e8f0; color: #0f172a; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .pill { background: #334155; padding: 12px 14px; border-radius: 8px; font-size: 14px; line-height: 1.5; }
+    .status { margin-top: 12px; color: #cbd5e1; font-size: 14px; }
+    .error { color: #fca5a5; }
   </style>
 </head>
 <body>
   <header>
     <div id="title">አንቀጸ ብርሃን ሰንበት ት/ቤት</div>
-    <button id="langBtn">English</button>
+    <button id="langBtn" type="button">English</button>
   </header>
   <main>
     <section class="card">
-      <h2 id="deptTitle">ክፍሎች (Departments)</h2>
+      <h2 id="deptTitle" style="margin:0;">ክፍሎች</h2>
       <div id="deptList" class="grid"></div>
-      <p id="statusText"></p>
+      <p id="statusText" class="status"></p>
     </section>
   </main>
   <script>
     const SUPABASE_URL = 'https://yujtaighnzrvyekkwlgi.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_n9Do_HMRsVs9T_x004YZw_pME2s22Z';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SUPABASE_KEY = 'PASTE_YOUR_FULL_SB_PUBLISHABLE_KEY_HERE';
 
     let lang = 'am';
     const i18n = {
-      am: { title: 'አንቀጸ ብርሃን ሰንበት ት/ቤት', deptTitle: 'ክፍሎች', btn: 'English', loading: 'በመጫን ላይ...' },
-      en: { title: 'Anqetse Birhan Portal', deptTitle: 'Departments', btn: 'አማርኛ', loading: 'Loading...' }
+      am: {
+        title: 'አንቀጸ ብርሃን ሰንበት ት/ቤት',
+        deptTitle: 'ክፍሎች',
+        btn: 'English',
+        loading: 'በመጫን ላይ...',
+        empty: 'ምንም ክፍል አልተገኘም።',
+        missingKey: 'የSUPABASE_KEY ቁልፍ ገና አልተሞላም።'
+      },
+      en: {
+        title: 'Anqetse Birhan Portal',
+        deptTitle: 'Departments',
+        btn: 'አማርኛ',
+        loading: 'Loading...',
+        empty: 'No departments found.',
+        missingKey: 'SUPABASE_KEY is not set yet.'
+      }
     };
 
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderTexts() {
+      document.documentElement.lang = lang;
+      document.getElementById('title').textContent = i18n[lang].title;
+      document.getElementById('deptTitle').textContent = i18n[lang].deptTitle;
+      document.getElementById('langBtn').textContent = i18n[lang].btn;
+    }
+
     async function loadDepartments() {
-      document.getElementById('statusText').textContent = i18n[lang].loading;
-      const { data, error } = await sb.from('departments').select('slug,name_am,name_en').order('slug');
       const box = document.getElementById('deptList');
-      if (error) {
-        document.getElementById('statusText').textContent = error.message;
+      const statusEl = document.getElementById('statusText');
+      statusEl.className = 'status';
+      statusEl.textContent = i18n[lang].loading;
+      box.innerHTML = '';
+
+      if (!window.supabase  !SUPABASE_KEY  SUPABASE_KEY.includes('PASTE_YOUR_FULL_')) {
+        statusEl.className = 'status error';
+        statusEl.textContent = i18n[lang].missingKey;
         return;
       }
-      document.getElementById('statusText').textContent = '';
-      box.innerHTML = (data || []).map(d =>
-        <div class="pill"><strong>${lang === 'am' ? d.name_am : d.name_en}</strong><br><small>${d.slug}</small></div>
-      ).join('');
+
+      try {
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        const { data, error } = await sb.from('departments').select('*');
+
+        if (error) {
+          statusEl.className = 'status error';
+          statusEl.textContent = error.message;
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          statusEl.textContent = i18n[lang].empty;
+          return;
+        }
+
+        statusEl.textContent = '';
+        box.innerHTML = data.map((d) => {
+
+const rawLabel = lang === 'am'
+            ? (d.name_am  d.name  d.slug || d.id)
+            : (d.name_en  d.name  d.slug || d.id);
+          const sub = d.slug  d.id  '';
+          return <div class="pill"><strong>${escapeHtml(rawLabel)}</strong><br><small>${escapeHtml(sub)}</small></div>;
+        }).join('');
+      } catch (err) {
+        statusEl.className = 'status error';
+        statusEl.textContent = err && err.message ? err.message : String(err);
+      }
     }
 
     document.getElementById('langBtn').addEventListener('click', () => {
       lang = lang === 'am' ? 'en' : 'am';
-      document.getElementById('title').textContent = i18n[lang].title;
-      document.getElementById('deptTitle').textContent = i18n[lang].deptTitle;
-      document.getElementById('langBtn').textContent = i18n[lang].btn;
+      renderTexts();
       loadDepartments();
     });
 
+    renderTexts();
     loadDepartments();
   </script>
 </body>
