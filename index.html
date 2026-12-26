@@ -4,338 +4,596 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <title>አንቀጸ ብርሃን — Anqetse Birhan Portal</title>
+  <title>አንቀጸ ብርሃን — ሰንበት ት/ቤት ፖርታል</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --bg: #070d19;
+      --panel: #0f172a;
+      --card: #162238;
+      --line: #283852;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+      --ok: #34d399;
+      --err: #f87171;
+    }
     * { box-sizing: border-box; }
-    body { font-family: system-ui, "Noto Sans Ethiopic", sans-serif; margin: 0; background: #0f172a; color: #f8fafc; }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: #1e293b; border-bottom: 1px solid #334155; gap: 12px; flex-wrap: wrap; }
-    main { max-width: 1040px; margin: 24px auto; padding: 0 16px; display: grid; gap: 18px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; }
-    button { padding: 10px 16px; border-radius: 8px; border: 0; cursor: pointer; font-weight: 600; background: #e2e8f0; color: #0f172a; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-top: 14px; }
-    .dept-card { background: #0f172a; border: 1px solid #334155; padding: 14px 16px; border-radius: 10px; display: grid; gap: 8px; }
-    .dept-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .slug { font-size: 12px; color: #94a3b8; background: #1e293b; padding: 2px 8px; border-radius: 999px; }
-    .duties { margin: 0; font-size: 14px; line-height: 1.6; color: #cbd5e1; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-    .field { display: grid; gap: 6px; }
-    label { font-size: 13px; color: #cbd5e1; }
-    input, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-family: inherit; }
-    textarea { min-height: 84px; resize: vertical; }
-    .status { margin-top: 12px; color: #cbd5e1; font-size: 14px; }
-    .error { color: #fca5a5; }
-    .ok { color: #86efac; }
+    body { margin: 0; font-family: system-ui, "Noto Sans Ethiopic", sans-serif; background: radial-gradient(circle at top, #13223b 0%, var(--bg) 55%); color: var(--text); }
+    header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 22px; background: rgba(15,23,42,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .brand-wrap { display: grid; gap: 2px; }
+    .brand { font-size: 19px; font-weight: 800; }
+    .eth-clock { font-size: 12px; color: var(--gold); font-weight: 600; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    main { max-width: 1220px; margin: 22px auto; padding: 0 16px; display: grid; gap: 18px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+    .stat .num { font-size: 24px; font-weight: 800; color: var(--accent); }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    h2, h3 { margin: 0; }
+    .grid-depts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .dept-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; cursor: pointer; transition: .15s; }
+    .dept-card:hover, .dept-card.active { border-color: var(--accent); transform: translateY(-1px); }
+    .pill { font-size: 12px; color: var(--accent); background: rgba(56,189,248,.14); padding: 2px 9px; border-radius: 999px; width: fit-content; }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .field { display: grid; gap: 5px; }
+    label { font-size: 12px; color: #cbd5e1; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid #3b4f6e; background: var(--bg); color: var(--text); font-family: inherit; }
+    textarea { min-height: 74px; resize: vertical; }
+    button { padding: 9px 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
+    button.primary { background: var(--accent); color: #051923; border-color: transparent; }
+    button.tab-btn.active { background: var(--gold); color: #1a1204; border-color: transparent; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+    .cal-dow { text-align: center; font-size: 11px; color: var(--muted); font-weight: 700; padding: 4px 0; }
+    .cal-day { background: var(--card); border: 1px solid var(--line); border-radius: 9px; min-height: 66px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+
+.cal-day.today { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+    .cal-day.selected { border-color: var(--accent); background: #1d3252; }
+    .cal-num { font-size: 13px; font-weight: 700; }
+    .cal-sub { font-size: 10px; color: var(--muted); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: inline-block; }
+    .members-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 12px; }
+    .member-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+    .avatar { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: var(--bg); flex-shrink: 0; }
+    .list-item { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .ok { color: var(--ok); font-size: 13px; }
+    .err { color: var(--err); font-size: 13px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: grid; gap: 18px; }
   </style>
 </head>
 <body>
   <header>
-    <div id="title" style="font-size: 18px; font-weight: 700;">አንቀጸ ብርሃን ሰንበት ት/ቤት</div>
-    <button id="langBtn" type="button">English</button>
+    <div class="brand-wrap">
+      <div class="brand" id="brandTitle">አንቀጸ ብርሃን ሰንበት ት/ቤት</div>
+      <div class="eth-clock" id="ethHeaderDate"></div>
+    </div>
+    <div class="nav">
+      <button class="tab-btn active" data-tab="overview" id="tabOverview">ዳሽቦርድ</button>
+      <button class="tab-btn" data-tab="members" id="tabMembers">አባላት</button>
+      <button class="tab-btn" data-tab="attendance" id="tabAttendance">መገኘት</button>
+      <button class="tab-btn" data-tab="calendar" id="tabCalendar">ቀን መቁጠሪያ</button>
+      <button id="exportCsvBtn" type="button">CSV</button>
+      <button id="langBtn" type="button">English</button>
+    </div>
   </header>
+
   <main>
-    <section class="card">
-      <h2 id="deptTitle" style="margin:0;">ክፍሎችና የሥራ ዝርዝር</h2>
-      <div id="deptList" class="grid"></div>
-      <p id="statusText" class="status"></p>
+    <section class="stats">
+      <div class="stat"><div class="muted">ክፍሎች / Departments</div><div class="num" id="statDepts">0</div></div>
+      <div class="stat"><div class="muted">አባላት / Members</div><div class="num" id="statMembers">0</div></div>
+      <div class="stat"><div class="muted">የዛሬ ተገኝተዋል / Present</div><div class="num" id="statPresent">0</div></div>
+      <div class="stat"><div class="muted">መርሃ ግብሮች / Events</div><div class="num" id="statEvents">0</div></div>
     </section>
 
-    <section class="card">
-      <h2 id="addTitle" style="margin:0;">አዲስ ክፍል መጨመር</h2>
-      <form id="addDeptForm">
-        <div class="form-grid">
-          <div class="field">
-            <label id="lblSlug" for="slugInput">መለያ (Slug)</label>
-            <input id="slugInput" name="slug" type="text" required placeholder="counseling" />
+    <div class="tab-panel active" id="panel-overview">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>ክፍሎችና የሥራ ዝርዝር</h2>
+          <span id="syncStatus" class="ok"></span>
+        </div>
+        <div class="grid-depts" id="deptGrid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>አዲስ ክፍል መጨመር</h2>
+          <span id="deptMsg"></span>
+        </div>
+        <form id="deptForm">
+          <div class="form-grid">
+            <div class="field"><label>Slug</label><input id="deptSlug" required placeholder="counseling" /></div>
+            <div class="field"><label>ስም (አማርኛ)</label><input id="deptNameAm" required placeholder="የምክር ክፍል" /></div>
+            <div class="field"><label>Name (English)</label><input id="deptNameEn" required placeholder="Counseling" /></div>
           </div>
-          <div class="field">
-            <label id="lblNameAm" for="nameAmInput">የክፍሉ ስም (አማርኛ)</label>
-            <input id="nameAmInput" name="name_am" type="text" required placeholder="የምክርና አገልግሎት ክፍል" />
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="field"><label>ተግባራት (አማርኛ)</label><textarea id="deptDutiesAm" required></textarea></div>
+            <div class="field"><label>Duties (English)</label><textarea id="deptDutiesEn" required></textarea></div>
           </div>
-          <div class="field">
-            <label id="lblNameEn" for="nameEnInput">የክፍሉ ስም (English)</label>
-            <input id="nameEnInput" name="name_en" type="text" required placeholder="Counseling" />
+          <div style="margin-top:10px;"><button class="primary" type="submit">ክፍል መዝግብ</button></div>
+        </form>
+      </section>
+    </div>
+
+    <div class="tab-panel" id="panel-members">
+      <section class="panel">
+<div class="panel-head">
+          <h2>አዲስ አባል መዝግብ</h2>
+          <span id="memberMsg"></span>
+        </div>
+        <form id="memberForm">
+          <div class="form-grid">
+            <div class="field"><label>መታወቂያ / ID</label><input id="mCode" required placeholder="AB-001" /></div>
+            <div class="field"><label>ሙሉ ስም (Full Name)</label><input id="mName" required placeholder="ዳዊት ተስፋዬ" /></div>
+            <div class="field"><label>ዕድሜ (Age)</label><input id="mAge" type="number" min="5" max="120" required /></div>
+            <div class="field"><label>ጾታ (Gender)</label><select id="mGender"><option value="male">ወንድ / Male</option><option value="female">ሴት / Female</option></select></div>
+            <div class="field"><label>ክፍል (Department)</label><select id="mDept" required></select></div>
+            <div class="field"><label>ኃላፊነት / Role</label><input id="mRole" placeholder="አገልጋይ / Member" /></div>
+            <div class="field"><label>ስልክ (Phone)</label><input id="mPhone" placeholder="+251 9..." /></div>
+            <div class="field"><label>ኢሜይል (Email)</label><input id="mEmail" type="email" placeholder="name@example.com" /></div>
+            <div class="field"><label>ሁኔታ (Status)</label><select id="mStatus"><option value="active">ንቁ / Active</option><option value="leave">በፈቃድ / Leave</option></select></div>
+            <div class="field"><label>ፎቶ (Photo)</label><input id="mPhoto" type="file" accept="image/*" /></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:12px;">
+            <img id="mPreview" class="avatar" alt="Preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='58' height='58'%3E%3Crect width='58' height='58' fill='%23162238'/%3E%3C/svg%3E" />
+            <button class="primary" type="submit">አባል መዝግብ</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>የተመዘገቡ አባላት</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="mSearch" placeholder="ስም፣ ID፣ ስልክ ፈልግ..." style="width:210px;" />
+            <select id="mFilterDept" style="width:190px;"></select>
           </div>
         </div>
-        <div class="form-grid">
-          <div class="field">
-            <label id="lblDutiesAm" for="dutiesAmInput">በክፍሉ የሚሰሩ ስራዎች (አማርኛ)</label>
-            <textarea id="dutiesAmInput" name="duties_am" required placeholder="የሚከናወኑ ተግባራትን ይዘርዝሩ..."></textarea>
+        <div class="members-grid" id="membersGrid"></div>
+      </section>
+    </div>
+
+    <div class="tab-panel" id="panel-attendance">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>የመገኘት መመዝገቢያ (Attendance)</h2>
+          <span id="attMsg"></span>
+        </div>
+        <form id="attForm" class="form-grid">
+          <div class="field"><label>ቀን (Gregorian)</label><input id="attDate" type="date" required /></div>
+          <div class="field"><label>ክፍል</label><select id="attDept" required></select></div>
+          <div class="field"><label>አባል</label><select id="attMember"></select></div>
+          <div class="field"><label>ሁኔታ</label>
+            <select id="attState">
+              <option value="present">ተገኝቷል / Present</option>
+              <option value="late">ዘግይቷል / Late</option>
+              <option value="excused">በፈቃድ / Excused</option>
+              <option value="absent">ቀርቷል / Absent</option>
+            </select>
           </div>
-          <div class="field">
-            <label id="lblDutiesEn" for="dutiesEnInput">በክፍሉ የሚሰሩ ስራዎች (English)</label>
-            <textarea id="dutiesEnInput" name="duties_en" required placeholder="List duties and responsibilities..."></textarea>
-</div>
-        </div>
-        <div style="margin-top: 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-          <button id="submitBtn" type="submit">ክፍል መዝግብ</button>
-          <span id="formStatus" class="status" style="margin:0;"></span>
-        </div>
-      </form>
-    </section>
+          <div class="field"><label>ማስታወሻ</label><input id="attNotes" placeholder="የሰንበት ት/ቤት / ልምምድ" /></div>
+          <div class="field" style="align-self:end;"><button class="primary" type="submit">መገኘት መዝግብ</button></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>የቅርብ ጊዜ የመገኘት መዝገቦች</h2></div>
+        <div id="attList" style="display:grid;gap:8px;"></div>
+      </section>
+    </div>
+
+    <div class="tab-panel" id="panel-calendar">
+      <div class="two-col">
+        <section class="panel">
+<div class="panel-head">
+            <h2 id="ethMonthTitle">የኢትዮጵያ ቀን መቁጠሪያ</h2>
+            <div style="display:flex;gap:6px;">
+              <button type="button" id="prevMonthBtn">◀</button>
+              <button type="button" id="todayMonthBtn">ዛሬ</button>
+              <button type="button" id="nextMonthBtn">▶</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="calDow"></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>አዲስ መርሃ ግብር / በዓል መዝግብ</h2>
+            <span id="eventMsg"></span>
+          </div>
+          <form id="eventForm" style="display:grid;gap:10px;">
+            <div class="field"><label>ርዕስ (አማርኛ)</label><input id="evTitleAm" required placeholder="የሰንበት ት/ቤት ስብሰባ" /></div>
+            <div class="field"><label>Title (English)</label><input id="evTitleEn" required placeholder="Sunday School Assembly" /></div>
+            <div class="form-grid">
+              <div class="field"><label>ቀን (Gregorian)</label><input id="evDate" type="date" required /></div>
+              <div class="field"><label>ክፍል</label><select id="evDept"></select></div>
+            </div>
+            <div class="field"><label>ቦታ</label><input id="evLoc" placeholder="አዳራሽ / መቅደስ" /></div>
+            <div class="field"><label>ማስታወሻ</label><textarea id="evNotes"></textarea></div>
+            <button class="primary" type="submit">መርሃ ግብር መዝግብ</button>
+          </form>
+          <div style="margin-top:16px;display:grid;gap:8px;" id="eventsList"></div>
+        </section>
+      </div>
+    </div>
   </main>
+
   <script>
     const SUPABASE_URL = 'https://yujtaighnzrvyekkwlgi.supabase.co';
     const SUPABASE_KEY = 'PASTE_YOUR_FULL_SB_PUBLISHABLE_KEY_HERE';
 
-    const DEFAULT_DEPARTMENTS = [
-      {
-        slug: 'education',
-        name_am: 'ትምህርት ክፍል',
-        name_en: 'Education',
-        duties_am: 'የመጽሐፍ ቅዱስና የክርስትና ትምህርት ሥርዓተ ትምህርት ማዘጋጀት፣ የሰንበት ትምህርት ክፍሎችን ማስተማር፣ መምህራንን ማሰልጠን፣ የጥያቄና መልስ/ውይይት መድረኮች ማዘጋጀት።',
-        duties_en: 'Prepare Bible and Christian curriculum, teach Sunday School classes, train instructors, and organize Q&A and study sessions.'
-      },
-      {
-        slug: 'choir',
-        name_am: 'መዝሙር ክፍል',
-        name_en: 'Choir',
-        duties_am: 'መንፈሳዊ መዝሙሮችን ማጥናትና ማዘጋጀት፣ በቅዳሴና በመርሃ ግብሮች መዘመር፣ የድምጽና የባህላዊ መሣሪያ ልምምድ ማካሄድ፣ የዝማሬ ቡድኖችን ማስተባበር።',
-        duties_en: 'Rehearse spiritual hymns, lead liturgical and event singing, run vocal and instrument practice, and coordinate choir groups.'
-      },
-      {
-        slug: 'charity',
-        name_am: 'በጎ አድራጎት ክፍል',
-        name_en: 'Charity',
-        duties_am: 'የተቸገሩ አባላትንና ቤተሰቦችን መለየት፣ የምግብ/ልብስ/ትምህርት ድጋፍ ማሰባሰብና ማከፋፈል፣ የሕመምተኞችና የአረጋውያን ጉብኝት ማድረግ።',
-        duties_en: 'Identify members and families in need, mobilize and distribute food, clothing, and school aid, and visit the sick and elderly.'
-      },
-      {
-        slug: 'media',
-        name_am: 'ሚዲያና ሕዝብ ግንኙነት',
-        name_en: 'Media & PR',
-        duties_am: 'የፎቶ፣ ቪዲዮና ዲዛይን ቀረጻ ማካሄድ፣ ማስታወቂያዎችንና የበዓል ፖስተሮችን ማዘጋጀት፣ የማኅበራዊ ሚዲያና የድረ-ገጽ ዘገባዎችን ማስተዳደር።',
-        duties_en: 'Handle photo, video, and design coverage, create announcements and event posters, and manage social media and portal updates.'
-      },
-      {
-        slug: 'finance',
-        name_am: 'ፋይናንስና ንብረት',
-        name_en: 'Finance',
-        duties_am: 'መባዕ፣ ስጦታና የአባላት መዋጮ መቀበልና መመዝገብ፣ በጀት ማዘጋጀት፣ የንብረት ቆጠራና ጥገና ክትትል ማድረግ፣ የገቢና ወጪ ሪፖርት ማቅረብ።',
-        duties_en: 'Collect and log offerings, donations, and dues, prepare budgets, track inventory and maintenance, and publish financial reports.'
-      },
-      {
-        slug: 'youth',
-        name_am: 'ወጣትና ሕጻናት',
-        name_en: 'Youth & Kids',
-        duties_am: 'ለሕጻናትና ለወጣቶች ተስማሚ መርሃ ግብሮች፣ የመጽሐፍ ቅዱስ ታሪክ፣ ስፖርትና ማኅበራዊ ግንኙነት ማዘጋጀት፣ የወጣቶችን ተሳትፎ ማሳደግ።',
-        duties_en: 'Run age-appropriate youth and children programs, Bible stories, sports, and fellowship activities, and boost youth participation.'
-      },
-      {
-        slug: 'service',
-        name_am: 'አገልግሎትና ሰላም',
-        name_en: 'Service',
-        duties_am: 'የመግቢያና መቀመጫ ሥርዓት ማስጠበቅ፣ የበዓላትና ስብሰባዎች ዝግጅትና ጽዳት ማስተባበር፣ እንግዶችን መቀበልና የጸጥታ/ሰላም ሥራ መምራት።',
-        duties_en: 'Manage seating and entry flow, coordinate event setup and cleanliness, welcome guests, and oversee order and peace.'
-      }
+    const ETH_MONTHS_AM = ['መስከረም','ጥቅምት','ኅዳር','ታኅሣሥ','ጥር','የካቲት','መጋቢት','ሚያዝያ','ግንቦት','ሰኔ','ሐምሌ','ነሐሴ','ጳጉሜ'];
+    const ETH_MONTHS_EN = ['Meskerem','Tikimt','Hidar','Tahsas','Tir','Yekatit','Megabit','Miyazya','Ginbot','Sene','Hamle','Nehase','Pagume'];
+    const DOW_AM = ['እሑድ','ሰኞ','ማክሰ','ረቡዕ','ሐሙስ','ዓርብ','ቅዳሜ'];
+    const DOW_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    const DEFAULT_DEPTS = [
+      { slug: 'education', name_am: 'ትምህርት ክፍል', name_en: 'Education', duties_am: 'ሥርዓተ ትምህርት ማዘጋጀት፣ ክፍሎችን ማስተማር፣ መምህራንን ማሰልጠን።', duties_en: 'Prepare curriculum, teach classes, and train instructors.' },
+      { slug: 'choir', name_am: 'መዝሙር ክፍል', name_en: 'Choir', duties_am: 'መዝሙር ማጥናት፣ በቅዳሴና በመርሃ ግብር መዘመር።', duties_en: 'Rehearse hymns and lead liturgical & event singing.' },
+      { slug: 'charity', name_am: 'በጎ አድራጎት ክፍል', name_en: 'Charity', duties_am: 'የተቸገሩትን መለየት፣ ድጋፍ ማከፋፈልና ጉብኝት።', duties_en: 'Identify families in need, distribute aid, and visit.' },
+      { slug: 'media', name_am: 'ሚዲያና ሕዝብ ግንኙነት', name_en: 'Media & PR', duties_am: 'ፎቶ፣ ቪዲዮ፣ ዲዛይንና ማስታወቂያ።', duties_en: 'Photo, video, design, posters, and announcements.' },
+      { slug: 'finance', name_am: 'ፋይናንስና ንብረት', name_en: 'Finance', duties_am: 'መባዕ፣ በጀት፣ ንብረት ቆጠራና ሪፖርት።', duties_en: 'Offerings, budgets, inventory, and reports.' },
+      { slug: 'youth', name_am: 'ወጣትና ሕጻናት', name_en: 'Youth & Kids', duties_am: 'የሕጻናትና ወጣቶች መርሃ ግብር፣ ስፖርትና ትምህርት።', duties_en: 'Youth and kids programs, sports, and study.' },
+      { slug: 'service', name_am: 'አገልግሎትና ሰላም', name_en: 'Service', duties_am: 'መቀመጫ ሥርዓት፣ ጽዳት፣ እንግዳ መቀበል።', duties_en: 'Seating flow, cleanliness, and hospitality.' }
     ];
 
+    // Accurate Ethiopian <-> Gregorian conversion (Coptic/Ethiopian epoch JDN 1724221)
+    function jdnFromGregorian(y, m, d) {
+      const a = Math.floor((14 - m) / 12);
+      const y1 = y + 4800 - a;
+      const m1 = m + 12 * a - 3;
+      return d + Math.floor((153 * m1 + 2) / 5) + 365 * y1 + Math.floor(y1 / 4) - Math.floor(y1 / 100) + Math.floor(y1 / 400) - 32045;
+
+}
+    function gregorianFromJdn(jdn) {
+      let a = jdn + 32044, b = Math.floor((4 * a + 3) / 146097), c = a - Math.floor((b * 146097) / 4);
+      let d = Math.floor((4 * c + 3) / 1461), e = c - Math.floor((1461 * d) / 4), m = Math.floor((5 * e + 2) / 153);
+      const day = e - Math.floor((153 * m + 2) / 5) + 1;
+      const month = m + 3 - 12 * Math.floor(m / 10);
+      const year = b * 100 + d - 4800 + Math.floor(m / 10);
+      return { year, month, day };
+    }
+    function ethFromGregorian(y, m, d) {
+      const jdn = jdnFromGregorian(y, m, d);
+      const r = (jdn - 1723856) % 1461;
+      const n = (r % 365) + 365 * Math.floor(r / 1460);
+      const year = 4 * Math.floor((jdn - 1723856) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
+      const month = Math.floor(n / 30) + 1;
+      const day = (n % 30) + 1;
+      return { year, month, day };
+    }
+    function gregorianFromEth(ey, em, ed) {
+      const jdn = 1723856 + 365 * (ey - 1) + Math.floor(ey / 4) + 30 * (em - 1) + (ed - 1);
+      return gregorianFromJdn(jdn);
+    }
+    function toIso(g) {
+      return ${String(g.year).padStart(4,'0')}-${String(g.month).padStart(2,'0')}-${String(g.day).padStart(2,'0')};
+    }
+
+    const sb = (window.supabase && !SUPABASE_KEY.includes('PASTE_YOUR_FULL_'))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
     let lang = 'am';
-    const i18n = {
-      am: {
-        title: 'አንቀጸ ብርሃን ሰንበት ት/ቤት',
-        deptTitle: 'ክፍሎችና የሥራ ዝርዝር',
-        addTitle: 'አዲስ ክፍል መጨመር',
-        lblSlug: 'መለያ (Slug — በእንግሊዝኛ ያለ ክፍተት)',
-        lblNameAm: 'የክፍሉ ስም (አማርኛ)',
-        lblNameEn: 'የክፍሉ ስም (English)',
-        lblDutiesAm: 'በክፍሉ የሚሰሩ ስራዎች (አማርኛ)',
-        lblDutiesEn: 'በክፍሉ የሚሰሩ ስራዎች (English)',
-        submit: 'ክፍል መዝግብ',
-        saving: 'በመመዝገብ ላይ...',
-        saved: 'አዲሱ ክፍል በተሳካ ሁኔታ ተመዝግቧል።',
-        btn: 'English',
-        loading: 'በመጫን ላይ...',
-        empty: 'ምንም ክፍል አልተገኘም።',
-        missingKey: 'የSUPABASE_KEY ቁልፍ ገና አልተሞላም።',
-        dutiesLabel: 'የሚሰሩ ስራዎች፡',
-        seededNotice: 'መነሻ 7ቱ ክፍሎች በSupabase ተመዝግበዋል።'
-      },
-      en: {
-        title: 'Anqetse Birhan Portal',
-deptTitle: 'Departments & Duties',
-        addTitle: 'Add New Department',
-        lblSlug: 'Slug (lowercase, no spaces)',
-        lblNameAm: 'Department Name (Amharic)',
-        lblNameEn: 'Department Name (English)',
-        lblDutiesAm: 'Duties (Amharic)',
-        lblDutiesEn: 'Duties (English)',
-        submit: 'Add Department',
-        saving: 'Saving...',
-        saved: 'Department added successfully.',
-        btn: 'አማርኛ',
-        loading: 'Loading...',
-        empty: 'No departments found.',
-        missingKey: 'SUPABASE_KEY is not set yet.',
-        dutiesLabel: 'Duties:',
-        seededNotice: 'Default 7 departments were seeded in Supabase.'
+    let selectedSlug = '';
+    let departments = [], members = [], attendance = [], events = [];
+    let photoDataUrl = '';
+    const nowG = new Date();
+    const todayIso = toIso({ year: nowG.getFullYear(), month: nowG.getMonth() + 1, day: nowG.getDate() });
+    const todayEth = ethFromGregorian(nowG.getFullYear(), nowG.getMonth() + 1, nowG.getDate());
+    let viewEth = { year: todayEth.year, month: todayEth.month };
+    let selectedIso = todayIso;
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    async function compressPhoto(file) {
+      const bmp = await createImageBitmap(file);
+      const max = 280, scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bmp.width * scale));
+      c.height = Math.max(1, Math.round(bmp.height * scale));
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.78);
+    }
+
+    function renderStats() {
+      document.getElementById('statDepts').textContent = departments.length;
+      document.getElementById('statMembers').textContent = members.length;
+      const presentToday = attendance.filter(a => a.service_date === todayIso && a.state === 'present').length;
+      document.getElementById('statPresent').textContent = presentToday;
+      document.getElementById('statEvents').textContent = events.length;
+      const mName = lang === 'am' ? ETH_MONTHS_AM[todayEth.month - 1] : ETH_MONTHS_EN[todayEth.month - 1];
+      document.getElementById('ethHeaderDate').textContent = ${mName} ${todayEth.day}, ${todayEth.year} ዓ.ም · ${todayIso};
+    }
+
+    function renderSelects() {
+      const isAm = lang === 'am';
+      const opts = departments.map(d => <option value="${esc(d.slug)}">${esc(isAm ? d.name_am : d.name_en)}</option>).join('');
+      for (const id of ['mDept', 'attDept']) {
+        const el = document.getElementById(id);
+        const cur = el.value  selectedSlug  departments[0]?.slug || '';
+        el.innerHTML = opts;
+        if (cur) el.value = cur;
       }
-    };
+      const mFilter = document.getElementById('mFilterDept');
+      const curF = mFilter.value;
+      mFilter.innerHTML = <option value="">${isAm ? 'ሁሉም ክፍሎች' : 'All departments'}</option> + opts;
+      mFilter.value = curF;
 
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      const evDept = document.getElementById('evDept');
+      evDept.innerHTML = <option value="">${isAm ? 'አጠቃላይ' : 'General'}</option> + opts;
+const attDeptVal = document.getElementById('attDept').value;
+      const deptMems = members.filter(m => !attDeptVal || m.department_slug === attDeptVal);
+      document.getElementById('attMember').innerHTML =
+        <option value="">${isAm ? 'ጠቅላላ ክፍል / ሌላ' : 'Whole dept / Guest'}</option> +
+        deptMems.map(m => <option value="${esc(m.id)}">${esc(m.full_name)} (${esc(m.member_code)})</option>).join('');
     }
 
-    function getClient() {
-      if (!window.supabase  !SUPABASE_KEY  SUPABASE_KEY.includes('PASTE_YOUR_FULL_')) {
-        return null;
-      }
-      return window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    }
-
-    function renderTexts() {
-      const t = i18n[lang];
-      document.documentElement.lang = lang;
-      document.getElementById('title').textContent = t.title;
-      document.getElementById('deptTitle').textContent = t.deptTitle;
-      document.getElementById('addTitle').textContent = t.addTitle;
-      document.getElementById('lblSlug').textContent = t.lblSlug;
-      document.getElementById('lblNameAm').textContent = t.lblNameAm;
-      document.getElementById('lblNameEn').textContent = t.lblNameEn;
-      document.getElementById('lblDutiesAm').textContent = t.lblDutiesAm;
-      document.getElementById('lblDutiesEn').textContent = t.lblDutiesEn;
-      document.getElementById('submitBtn').textContent = t.submit;
-      document.getElementById('langBtn').textContent = t.btn;
-    }
-
-    function renderCards(rows) {
-      const box = document.getElementById('deptList');
-      const t = i18n[lang];
-      box.innerHTML = rows.map((d) => {
-        const name = lang === 'am'
-          ? (d.name_am  d.name_en  d.slug || d.id)
-          : (d.name_en  d.name_am  d.slug || d.id);
-        const duties = lang === 'am'
-          ? (d.duties_am  d.duties_en  '')
-          : (d.duties_en  d.duties_am  '');
+    function renderDepartments() {
+      const isAm = lang === 'am';
+      document.getElementById('deptGrid').innerHTML = departments.map(d => {
+        const cnt = members.filter(m => m.department_slug === d.slug).length;
+        const active = selectedSlug === d.slug ? 'active' : '';
         return 
-          <article class="dept-card">
-            <div class="dept-head">
-              <strong>${escapeHtml(name)}</strong>
-              <span class="slug">${escapeHtml(d.slug || '')}</span>
+          <article class="dept-card ${active}" data-slug="${esc(d.slug)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong>${esc(isAm ? d.name_am : d.name_en)}</strong>
+              <span class="pill">${cnt}</span>
             </div>
-            <p class="duties"><strong>${escapeHtml(t.dutiesLabel)}</strong> ${escapeHtml(duties)}</p>
-          </article>
-        ;
+            <p class="muted">${esc(isAm ? d.duties_am : d.duties_en)}</p>
+          </article>;
       }).join('');
+      document.querySelectorAll('.dept-card').forEach(c => c.addEventListener('click', () => {
+        selectedSlug = selectedSlug === c.dataset.slug ? '' : c.dataset.slug;
+        document.getElementById('mFilterDept').value = selectedSlug;
+        renderDepartments(); renderMembers(); renderSelects();
+      }));
     }
 
-    async function loadDepartments() {
-      const box = document.getElementById('deptList');
-      const statusEl = document.getElementById('statusText');
-      const t = i18n[lang];
-      statusEl.className = 'status';
-      statusEl.textContent = t.loading;
-      box.innerHTML = '';
+    function renderMembers() {
+      const isAm = lang === 'am';
+      const q = document.getElementById('mSearch').value.trim().toLowerCase();
+      const fDept = document.getElementById('mFilterDept').value;
+      const dMap = Object.fromEntries(departments.map(d => [d.slug, isAm ? d.name_am : d.name_en]));
+      const fallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='58' height='58'%3E%3Crect width='58' height='58' fill='%230f172a'/%3E%3C/svg%3E";
+      const list = members.filter(m => (!fDept  m.department_slug === fDept) && (!q  ${m.full_name} ${m.member_code} ${m.phone}.toLowerCase().includes(q)));
+      document.getElementById('membersGrid').innerHTML = list.map(m => 
+        <article class="member-card">
+          <img class="avatar" src="${esc(m.photo_url || fallback)}" alt="${esc(m.full_name)}" />
+          <div style="display:grid;gap:2px;font-size:13px;">
+            <strong>${esc(m.full_name)}</strong>
+            <span class="muted">ID: ${esc(m.member_code)} · ${esc(m.age)} · ${esc(m.gender)}</span>
+            <span class="pill">${esc(dMap[m.department_slug] || m.department_slug)}</span>
+            <span class="muted">${esc(m.role_am || '')} ${m.phone ? '· ' + esc(m.phone) : ''}</span>
+          </div>
+        </article>).join('') || <p class="muted">${isAm ? 'ምንም አባል አልተገኘም።' : 'No members found.'}</p>;
+    }
 
-      const sb = getClient();
+    function renderAttendance() {
+      const dMap = Object.fromEntries(departments.map(d => [d.slug, lang === 'am' ? d.name_am : d.name_en]));
+      document.getElementById('attList').innerHTML = attendance.slice(0, 25).map(a => 
+        <div class="list-item">
+          <div><strong>${esc(a.member_name)}</strong> · <span class="muted">${esc(dMap[a.department_slug] || a.department_slug)}</span></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="pill">${esc(a.state)}</span>
+            <span class="muted">${esc(a.eth_date_label || a.service_date)}</span>
+          </div>
+        </div>).join('') || <p class="muted">ገና መዝገብ የለም።</p>;
+    }
+
+    function renderCalendar() {
+      const isAm = lang === 'am';
+      const dows = isAm ? DOW_AM : DOW_EN;
+      document.getElementById('calDow').innerHTML = dows.map(d => <div class="cal-dow">${d}</div>).join('');
+      const mLabel = isAm ? ETH_MONTHS_AM[viewEth.month - 1] : ETH_MONTHS_EN[viewEth.month - 1];
+      document.getElementById('ethMonthTitle').textContent = ${mLabel} ${viewEth.year};
+
+const daysInMonth = viewEth.month === 13 ? ((viewEth.year % 4 === 3) ? 6 : 5) : 30;
+      const firstG = gregorianFromEth(viewEth.year, viewEth.month, 1);
+      const startDow = new Date(firstG.year, firstG.month - 1, firstG.day).getDay();
+      const eventDates = new Set(events.map(e => e.event_date));
+
+      let cells = Array(startDow).fill('<div></div>');
+      for (let d = 1; d <= daysInMonth; d++) {
+        const g = gregorianFromEth(viewEth.year, viewEth.month, d);
+        const iso = toIso(g);
+        const hasEv = eventDates.has(iso);
+        cells.push(
+          <div class="cal-day ${iso === todayIso ? 'today' : ''} ${iso === selectedIso ? 'selected' : ''}" data-iso="${iso}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="cal-num">${d}</span>
+              ${hasEv ? '<span class="dot"></span>' : ''}
+            </div>
+            <span class="cal-sub">${g.month}/${g.day}</span>
+          </div>);
+      }
+      document.getElementById('calGrid').innerHTML = cells.join('');
+      document.querySelectorAll('.cal-day').forEach(el => el.addEventListener('click', () => {
+        selectedIso = el.dataset.iso;
+        document.getElementById('evDate').value = selectedIso;
+        document.getElementById('attDate').value = selectedIso;
+        renderCalendar();
+      }));
+
+      document.getElementById('eventsList').innerHTML = events.map(ev => 
+        <div class="list-item">
+          <div>
+            <strong>${esc(isAm ? ev.title_am : ev.title_en)}</strong>
+            <div class="muted">${esc(ev.eth_date_label || ev.event_date)} ${ev.location ? '· ' + esc(ev.location) : ''}</div>
+          </div>
+          <span class="pill">${esc(ev.event_date)}</span>
+        </div>).join('') || <p class="muted">ምንም መርሃ ግብር አልተመዘገበም።</p>;
+    }
+
+    async function loadAll() {
+      const status = document.getElementById('syncStatus');
       if (!sb) {
-        statusEl.className = 'status error';
-        statusEl.textContent = t.missingKey;
+        departments = DEFAULT_DEPTS;
+        status.textContent = 'Demo mode (SUPABASE_KEY ያልተሞላ)';
+        status.className = 'err';
+        renderStats(); renderSelects(); renderDepartments(); renderMembers(); renderAttendance(); renderCalendar();
         return;
       }
-
-      try {
-        let { data, error } = await sb
-          .from('departments')
-          .select('*')
-          .order('id', { ascending: true });
-
-        if (error) {
-          statusEl.className = 'status error';
-          statusEl.textContent = error.message;
-          return;
-        }
-
-        if (!data || data.length === 0) {
-          const { error: seedError } = await sb
-            .from('departments')
-            .upsert(DEFAULT_DEPARTMENTS, { onConflict: 'slug', ignoreDuplicates: true });
-
-          if (!seedError) {
-            const refreshed = await sb
-              .from('departments')
-.select('*')
-              .order('id', { ascending: true });
-            data = refreshed.data || [];
-            if (data.length > 0) {
-              statusEl.className = 'status ok';
-              statusEl.textContent = t.seededNotice;
-              renderCards(data);
-              return;
-            }
-          }
-          statusEl.textContent = t.empty;
-          return;
-        }
-
-        statusEl.textContent = '';
-        renderCards(data);
-      } catch (err) {
-        statusEl.className = 'status error';
-        statusEl.textContent = err && err.message ? err.message : String(err);
-      }
+      const [dRes, mRes, aRes, eRes] = await Promise.all([
+        sb.from('departments').select('*').order('slug'),
+        sb.from('department_members').select('*').order('created_at', { ascending: false }),
+        sb.from('attendance_logs').select('*').order('created_at', { ascending: false }),
+        sb.from('portal_events').select('*').order('event_date', { ascending: true })
+      ]);
+      departments = (dRes.data && dRes.data.length) ? dRes.data : DEFAULT_DEPTS;
+      members = mRes.data || [];
+      attendance = aRes.data || [];
+      events = eRes.data || [];
+      status.textContent = 'Supabase synced';
+      status.className = 'ok';
+      renderStats(); renderSelects(); renderDepartments(); renderMembers(); renderAttendance(); renderCalendar();
     }
 
-    document.getElementById('addDeptForm').addEventListener('submit', async (e) => {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    }));
+
+    document.getElementById('mPhoto').addEventListener('change', async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      photoDataUrl = await compressPhoto(f);
+      document.getElementById('mPreview').src = photoDataUrl;
+    });
+
+    document.getElementById('deptForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const t = i18n[lang];
-      const formStatus = document.getElementById('formStatus');
-      const submitBtn = document.getElementById('submitBtn');
-      const sb = getClient();
+      const msg = document.getElementById('deptMsg');
 
-      if (!sb) {
-        formStatus.className = 'status error';
-        formStatus.textContent = t.missingKey;
-        return;
-      }
+if (!sb) { msg.textContent = 'SUPABASE_KEY ያስፈልጋል።'; msg.className = 'err'; return; }
+      const { error } = await sb.from('departments').insert({
+        slug: document.getElementById('deptSlug').value.trim().toLowerCase().replace(/\s+/g,'-'),
+        name_am: document.getElementById('deptNameAm').value.trim(),
+        name_en: document.getElementById('deptNameEn').value.trim(),
+        duties_am: document.getElementById('deptDutiesAm').value.trim(),
+        duties_en: document.getElementById('deptDutiesEn').value.trim()
+      });
+      if (error) { msg.textContent = error.message; msg.className = 'err'; return; }
+      e.target.reset(); msg.textContent = 'ተጨምሯል።'; msg.className = 'ok';
+      await loadAll();
+    });
 
-      const rawSlug = document.getElementById('slugInput').value.trim().toLowerCase().replace(/\s+/g, '-');
-      const payload = {
-        slug: rawSlug,
-        name_am: document.getElementById('nameAmInput').value.trim(),
-        name_en: document.getElementById('nameEnInput').value.trim(),
-        duties_am: document.getElementById('dutiesAmInput').value.trim(),
-        duties_en: document.getElementById('dutiesEnInput').value.trim()
-      };
+    document.getElementById('memberForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const msg = document.getElementById('memberMsg');
+      if (!sb) { msg.textContent = 'SUPABASE_KEY ያስፈልጋል።'; msg.className = 'err'; return; }
+      const role = document.getElementById('mRole').value.trim() || 'አባል';
+      const { error } = await sb.from('department_members').insert({
+        member_code: document.getElementById('mCode').value.trim(),
+        full_name: document.getElementById('mName').value.trim(),
+        age: Number(document.getElementById('mAge').value),
+        gender: document.getElementById('mGender').value,
+        department_slug: document.getElementById('mDept').value,
+        role_am: role, role_en: role,
+        phone: document.getElementById('mPhone').value.trim(),
+        email: document.getElementById('mEmail').value.trim(),
+        status: document.getElementById('mStatus').value,
+        photo_url: photoDataUrl
+      });
+      if (error) { msg.textContent = error.message; msg.className = 'err'; return; }
+      e.target.reset(); photoDataUrl = '';
+      msg.textContent = 'አባል ተመዝግቧል።'; msg.className = 'ok';
+      await loadAll();
+    });
 
-      submitBtn.disabled = true;
-      formStatus.className = 'status';
-      formStatus.textContent = t.saving;
+    document.getElementById('attForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const msg = document.getElementById('attMsg');
+      if (!sb) { msg.textContent = 'SUPABASE_KEY ያስፈልጋል።'; msg.className = 'err'; return; }
+      const iso = document.getElementById('attDate').value || todayIso;
+      const [y,m,d] = iso.split('-').map(Number);
+      const eth = ethFromGregorian(y,m,d);
+      const memId = document.getElementById('attMember').value || null;
+      const mem = members.find(x => x.id === memId);
+      const { error } = await sb.from('attendance_logs').insert({
+        service_date: iso,
+        eth_date_label: ${ETH_MONTHS_AM[eth.month-1]} ${eth.day}, ${eth.year},
+        department_slug: document.getElementById('attDept').value,
+        member_id: memId,
+        member_name: mem ? mem.full_name : (document.getElementById('attNotes').value.trim() || 'ክፍል ሪፖርት'),
+        state: document.getElementById('attState').value,
+        notes: document.getElementById('attNotes').value.trim()
+      });
+      if (error) { msg.textContent = error.message; msg.className = 'err'; return; }
+      msg.textContent = 'መገኘት ተመዝግቧል።'; msg.className = 'ok';
+      await loadAll();
+    });
 
-      try {
-        const { error } = await sb.from('departments').insert(payload);
-        if (error) {
-          formStatus.className = 'status error';
-          formStatus.textContent = error.message;
-          return;
-        }
-        e.target.reset();
-        formStatus.className = 'status ok';
-        formStatus.textContent = t.saved;
-        await loadDepartments();
-      } catch (err) {
-        formStatus.className = 'status error';
-        formStatus.textContent = err && err.message ? err.message : String(err);
-      } finally {
-        submitBtn.disabled = false;
-      }
+    document.getElementById('eventForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const msg = document.getElementById('eventMsg');
+      if (!sb) { msg.textContent = 'SUPABASE_KEY ያስፈልጋል።'; msg.className = 'err'; return; }
+      const iso = document.getElementById('evDate').value || todayIso;
+      const [y,m,d] = iso.split('-').map(Number);
+      const eth = ethFromGregorian(y,m,d);
+      const { error } = await sb.from('portal_events').insert({
+        title_am: document.getElementById('evTitleAm').value.trim(),
+        title_en: document.getElementById('evTitleEn').value.trim(),
+        event_date: iso,
+
+eth_date_label: ${ETH_MONTHS_AM[eth.month-1]} ${eth.day}, ${eth.year},
+        department_slug: document.getElementById('evDept').value || null,
+        location: document.getElementById('evLoc').value.trim(),
+        notes: document.getElementById('evNotes').value.trim()
+      });
+      if (error) { msg.textContent = error.message; msg.className = 'err'; return; }
+      e.target.reset(); msg.textContent = 'መርሃ ግብር ተመዝግቧል።'; msg.className = 'ok';
+      await loadAll();
+    });
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      viewEth.month -= 1;
+      if (viewEth.month < 1) { viewEth.month = 13; viewEth.year -= 1; }
+      renderCalendar();
+    });
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      viewEth.month += 1;
+      if (viewEth.month > 13) { viewEth.month = 1; viewEth.year += 1; }
+      renderCalendar();
+    });
+    document.getElementById('todayMonthBtn').addEventListener('click', () => {
+      viewEth = { year: todayEth.year, month: todayEth.month };
+      selectedIso = todayIso;
+      renderCalendar();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = [['member_code','full_name','age','gender','department_slug','phone','email','status']]
+        .concat(members.map(m => [m.member_code,m.full_name,m.age,m.gender,m.department_slug,m.phone,m.email,m.status]));
+      const csv = rows.map(r => r.map(x => "${String(x ?? '').replace(/"/g,'""')}").join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'anqetse-birhan-members.csv';
+      a.click();
     });
 
     document.getElementById('langBtn').addEventListener('click', () => {
       lang = lang === 'am' ? 'en' : 'am';
-      renderTexts();
-      loadDepartments();
+      document.getElementById('langBtn').textContent = lang === 'am' ? 'English' : 'አማርኛ';
+      document.getElementById('brandTitle').textContent = lang === 'am' ? 'አንቀጸ ብርሃን ሰንበት ት/ቤት' : 'Anqetse Birhan Sunday School';
+      renderStats(); renderSelects(); renderDepartments(); renderMembers(); renderAttendance(); renderCalendar();
     });
 
-    renderTexts();
-    loadDepartments();
+    document.getElementById('attDept').addEventListener('change', renderSelects);
+    document.getElementById('mSearch').addEventListener('input', renderMembers);
+    document.getElementById('mFilterDept').addEventListener('change', renderMembers);
+    document.getElementById('evDate').value = todayIso;
+    document.getElementById('attDate').value = todayIso;
+
+    loadAll();
   </script>
 </body>
 </html>
